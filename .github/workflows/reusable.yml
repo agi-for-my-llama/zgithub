@@ -1,0 +1,28 @@
+name: Dotgithub actual signer
+
+on:
+  workflow_call:
+
+permissions:
+  attestations: write
+  contents: read
+  id-token: write
+
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create proof payload
+        shell: bash
+        run: |
+          printf 'owned dotgithub signer proof\n' > payload.txt
+      - name: Upload proof payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: proof-payload
+          path: payload.txt
+      - name: Attest proof payload
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: payload.txt
+
